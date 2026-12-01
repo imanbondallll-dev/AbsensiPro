@@ -1,30 +1,28 @@
-```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8">
 
-  <!-- Responsive -->
+  <!-- Responsive & Mobile Safe Area -->
   <meta
     name="viewport"
-    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
   >
 
   <!-- SEO / Browser -->
   <meta
     name="description"
-    content="WMS Pro - Warehouse Management System"
+    content="AbsensiPro HR - Sistem Rekap Absensi & Manajemen Sisa Cuti Karyawan"
   >
-  <meta name="theme-color" content="#16a34a">
+  <meta name="theme-color" content="#2563eb">
   <meta name="color-scheme" content="light">
 
-  <title>WMS Pro | Warehouse Management System</title>
+  <title>AbsensiPro HR | Sistem Kehadiran & Manajemen Cuti</title>
 
   <style>
     /* =========================================================
-       RESET
+       RESET & BASE
        ========================================================= */
-
     *,
     *::before,
     *::after {
@@ -41,97 +39,80 @@
 
     body {
       overflow: hidden;
-      background: #f5f7f8;
+      background: #f8fafc;
       font-family:
         Inter,
+        -apple-system,
+        BlinkMacSystemFont,
         "Segoe UI",
         Roboto,
         Arial,
         sans-serif;
-      color: #1f2937;
+      color: #1e293b;
+      -webkit-tap-highlight-color: transparent;
     }
 
-    button {
+    button,
+    input {
       font: inherit;
     }
-
 
     /* =========================================================
        APP CONTAINER
        ========================================================= */
-
     #app {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #f5f7f8;
+      background: #f8fafc;
     }
 
-
     /* =========================================================
-       WMS IFRAME
+       ABSENSIPRO IFRAME
        ========================================================= */
-
-    #wmsFrame {
+    #hrisFrame {
       position: absolute;
       inset: 0;
-
       display: block;
-
       width: 100%;
       height: 100%;
-
       margin: 0;
       padding: 0;
-
       border: 0;
       outline: 0;
-
       background: #ffffff;
-
       opacity: 0;
-
-      transition:
-        opacity 0.25s ease;
-
+      transition: opacity 0.3s ease;
       z-index: 10;
     }
 
-    #wmsFrame.loaded {
+    #hrisFrame.loaded {
       opacity: 1;
     }
-
 
     /* =========================================================
        LOADING SCREEN
        ========================================================= */
-
     #loading {
       position: fixed;
       inset: 0;
-
       z-index: 1000;
-
       display: flex;
       align-items: center;
       justify-content: center;
-
       width: 100%;
       height: 100%;
-
-      background:
-        linear-gradient(
-          135deg,
-          #ffffff 0%,
-          #f8fafc 50%,
-          #f0fdf4 100%
-        );
-
+      background: linear-gradient(
+        135deg,
+        #0f172a 0%,
+        #1e293b 50%,
+        #1e3a8a 100%
+      );
       transition:
-        opacity 0.3s ease,
-        visibility 0.3s ease;
+        opacity 0.35s ease,
+        visibility 0.35s ease;
     }
 
     #loading.hidden {
@@ -141,791 +122,299 @@
     }
 
     .loading-container {
-      width: min(420px, calc(100% - 40px));
-      padding: 36px 30px;
-
+      width: min(420px, calc(100% - 32px));
+      padding: 36px 28px;
       text-align: center;
-
-      background: rgba(255, 255, 255, 0.96);
-
-      border: 1px solid #e5e7eb;
-      border-radius: 18px;
-
-      box-shadow:
-        0 20px 50px rgba(15, 23, 42, 0.08);
-    }
-
-
-    /* =========================================================
-       LOGO
-       ========================================================= */
-
-    .brand {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      gap: 12px;
-
-      margin-bottom: 24px;
+      background: rgba(255, 255, 255, 0.97);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 24px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
     }
 
     .brand-icon {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 16px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #2563eb, #4f46e5);
       display: flex;
       align-items: center;
       justify-content: center;
-
-      width: 48px;
-      height: 48px;
-
-      border-radius: 12px;
-
-      background: #16a34a;
-
       color: #ffffff;
-
-      font-size: 24px;
-      font-weight: 800;
-
-      box-shadow:
-        0 8px 20px rgba(22, 163, 74, 0.22);
+      box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.4);
     }
 
-    .brand-text {
-      text-align: left;
-    }
-
-    .brand-title {
-      margin: 0;
-
+    .loading-title {
+      margin: 0 0 6px;
       font-size: 20px;
       font-weight: 800;
-
-      letter-spacing: -0.4px;
-
-      color: #111827;
+      color: #0f172a;
+      letter-spacing: -0.02em;
     }
 
-    .brand-subtitle {
-      margin-top: 3px;
-
-      font-size: 12px;
-      font-weight: 500;
-
-      color: #6b7280;
+    .loading-subtitle {
+      margin: 0 0 24px;
+      font-size: 13px;
+      color: #64748b;
+      line-height: 1.5;
     }
 
-
-    /* =========================================================
-       SPINNER
-       ========================================================= */
-
-    .spinner-wrapper {
+    .spinner-wrap {
       display: flex;
+      align-items: center;
       justify-content: center;
-
-      margin: 10px 0 18px;
+      margin-bottom: 16px;
     }
 
     .spinner {
-      width: 42px;
-      height: 42px;
-
-      border: 4px solid #dcfce7;
-      border-top-color: #16a34a;
-
+      width: 36px;
+      height: 36px;
+      border: 3.5px solid #e2e8f0;
+      border-top-color: #2563eb;
       border-radius: 50%;
-
-      animation:
-        wmsSpin 0.8s linear infinite;
+      animation: spin 0.8s linear infinite;
     }
 
-    @keyframes wmsSpin {
+    @keyframes spin {
       to {
         transform: rotate(360deg);
       }
     }
 
-
-    /* =========================================================
-       LOADING TEXT
-       ========================================================= */
-
-    .loading-title {
+    .status-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: #2563eb;
       margin: 0;
-
-      font-size: 16px;
-      font-weight: 700;
-
-      color: #111827;
     }
-
-    .loading-text {
-      margin: 8px 0 0;
-
-      font-size: 13px;
-      line-height: 1.6;
-
-      color: #6b7280;
-    }
-
 
     /* =========================================================
-       PROGRESS
+       PANEL PENGATURAN URL / FALLBACK JIKA LAMBAT
        ========================================================= */
-
-    .progress {
-      width: 100%;
-      height: 4px;
-
-      margin-top: 22px;
-
-      overflow: hidden;
-
-      border-radius: 99px;
-
-      background: #e5e7eb;
-    }
-
-    .progress-bar {
-      width: 35%;
-      height: 100%;
-
-      border-radius: inherit;
-
-      background: #16a34a;
-
-      animation:
-        loadingProgress 1.5s ease-in-out infinite;
-    }
-
-    @keyframes loadingProgress {
-      0% {
-        transform: translateX(-120%);
-      }
-
-      50% {
-        transform: translateX(150%);
-      }
-
-      100% {
-        transform: translateX(320%);
-      }
-    }
-
-
-    /* =========================================================
-       ERROR SCREEN
-       ========================================================= */
-
-    #errorScreen {
-      position: fixed;
-      inset: 0;
-
-      z-index: 2000;
-
+    #fallback-actions {
       display: none;
+      margin-top: 20px;
+      padding-top: 18px;
+      border-top: 1px solid #e2e8f0;
+    }
 
+    #fallback-actions.visible {
+      display: block;
+    }
+
+    .btn-action {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
-
-      padding: 20px;
-
-      background: #f8fafc;
-    }
-
-    #errorScreen.show {
-      display: flex;
-    }
-
-    .error-container {
-      width: min(500px, 100%);
-
-      padding: 36px 30px;
-
-      text-align: center;
-
-      background: #ffffff;
-
-      border: 1px solid #e5e7eb;
-      border-radius: 18px;
-
-      box-shadow:
-        0 20px 50px rgba(15, 23, 42, 0.08);
-    }
-
-    .error-icon {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      width: 58px;
-      height: 58px;
-
-      margin: 0 auto 18px;
-
-      border-radius: 50%;
-
-      background: #fef2f2;
-
-      color: #dc2626;
-
-      font-size: 25px;
-      font-weight: 800;
-    }
-
-    .error-title {
-      margin: 0;
-
-      font-size: 20px;
-      font-weight: 800;
-
-      color: #111827;
-    }
-
-    .error-text {
-      margin: 10px 0 22px;
-
-      font-size: 14px;
-      line-height: 1.7;
-
-      color: #6b7280;
-    }
-
-    .error-actions {
-      display: flex;
-      flex-wrap: wrap;
-
-      justify-content: center;
-
-      gap: 10px;
-    }
-
-    .btn {
-      min-height: 42px;
-
-      padding: 0 18px;
-
-      border: 0;
-      border-radius: 9px;
-
+      gap: 6px;
+      width: 100%;
+      padding: 11px 16px;
+      border: none;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
-
-      font-size: 14px;
-      font-weight: 700;
-
-      transition:
-        transform 0.15s ease,
-        box-shadow 0.15s ease,
-        background 0.15s ease;
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
+      transition: all 0.2s ease;
     }
 
     .btn-primary {
-      background: #16a34a;
+      background: #2563eb;
       color: #ffffff;
-
-      box-shadow:
-        0 6px 16px rgba(22, 163, 74, 0.18);
     }
 
     .btn-primary:hover {
-      background: #15803d;
+      background: #1d4ed8;
     }
 
     .btn-secondary {
-      background: #f3f4f6;
-      color: #374151;
+      margin-top: 8px;
+      background: #f1f5f9;
+      color: #334155;
     }
 
     .btn-secondary:hover {
-      background: #e5e7eb;
+      background: #e2e8f0;
     }
 
-
-    /* =========================================================
-       FOOTER / STATUS
-       ========================================================= */
-
-    .system-status {
-      margin-top: 18px;
-
-      font-size: 11px;
-
-      color: #9ca3af;
+    /* Setup URL Modal jika URL Web App belum diisi */
+    #setup-box {
+      display: none;
+      text-align: left;
+      margin-top: 16px;
     }
 
-
-    /* =========================================================
-       MOBILE
-       ========================================================= */
-
-    @media (max-width: 640px) {
-
-      .loading-container,
-      .error-container {
-        padding: 28px 20px;
-        border-radius: 15px;
-      }
-
-      .brand-title {
-        font-size: 18px;
-      }
-
-      .brand-icon {
-        width: 44px;
-        height: 44px;
-        font-size: 21px;
-      }
-
-      .error-actions {
-        flex-direction: column;
-      }
-
-      .btn {
-        width: 100%;
-      }
+    #setup-box.visible {
+      display: block;
     }
 
+    .input-url {
+      width: 100%;
+      padding: 10px 12px;
+      margin: 6px 0 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 12px;
+      font-family: monospace;
+      outline: none;
+    }
 
-    /* =========================================================
-       REDUCED MOTION
-       ========================================================= */
-
-    @media (prefers-reduced-motion: reduce) {
-
-      *,
-      *::before,
-      *::after {
-        animation-duration: 0.001ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.001ms !important;
-      }
+    .input-url:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
     }
   </style>
 </head>
-
-
 <body>
-
   <div id="app">
-
-    <!-- =======================================================
-         LOADING
-         ======================================================= -->
-
+    <!-- Layar Loading -->
     <div id="loading">
-
       <div class="loading-container">
+        <div class="brand-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
 
-        <div class="brand">
+        <h1 class="loading-title">AbsensiPro HR</h1>
+        <p class="loading-subtitle">Sistem Rekap Absensi &amp; Manajemen Sisa Cuti Karyawan</p>
 
-          <div class="brand-icon">
-            W
+        <div id="spinner-area">
+          <div class="spinner-wrap">
+            <div class="spinner"></div>
           </div>
-
-          <div class="brand-text">
-
-            <h1 class="brand-title">
-              WMS Pro
-            </h1>
-
-            <div class="brand-subtitle">
-              Warehouse Management System
-            </div>
-
-          </div>
-
+          <p id="loading-status" class="status-text">Menghubungkan ke server Google Apps Script...</p>
         </div>
 
-
-        <div class="spinner-wrapper">
-          <div class="spinner"></div>
+        <!-- Form Input URL jika belum dikonfigurasi -->
+        <div id="setup-box">
+          <label for="gasUrlInput" style="font-size: 12px; font-weight: 700; color: #334155;">
+            Tempel URL Web App Google Apps Script:
+          </label>
+          <input
+            type="url"
+            id="gasUrlInput"
+            class="input-url"
+            placeholder="https://script.google.com/macros/s/AKfycb.../exec"
+          >
+          <button type="button" class="btn-action btn-primary" onclick="saveAndLoadUrl()">
+            Simpan &amp; Buka Aplikasi
+          </button>
         </div>
 
-
-        <h2 class="loading-title">
-          Memuat sistem...
-        </h2>
-
-        <p class="loading-text">
-          Menghubungkan ke Warehouse Management System.
-          Mohon tunggu sebentar.
-        </p>
-
-
-        <div class="progress">
-          <div class="progress-bar"></div>
+        <!-- Tombol Bantuan jika loading lebih dari 8 detik -->
+        <div id="fallback-actions">
+          <p style="font-size: 11px; color: #64748b; margin: 0 0 10px;">
+            Koneksi membutuhkan waktu lebih lama dari biasanya.
+          </p>
+          <button type="button" class="btn-action btn-primary" onclick="reloadApp()">
+            Muat Ulang Halaman
+          </button>
+          <button type="button" class="btn-action btn-secondary" onclick="showSetupBox()">
+            Ganti URL Web App
+          </button>
         </div>
-
-
-        <div class="system-status">
-          WMS Pro • Production
-        </div>
-
       </div>
-
     </div>
 
-
-    <!-- =======================================================
-         WMS APPLICATION
-         ======================================================= -->
-
+    <!-- Iframe Utama Aplikasi AbsensiPro HR -->
     <iframe
-      id="wmsFrame"
-      title="WMS Pro - Warehouse Management System"
-src="https://script.google.com/macros/s/AKfycbzH7lhXJu43jxbij5qLVAvHwkxWEDGVNE7g7ei71s01uxd9tFSp9nd8v36jJllIx3QSCQ/exec"
-
-      allow="fullscreen"
+      id="hrisFrame"
+      title="AbsensiPro HR Web Application"
+      allow="camera; microphone; geolocation; clipboard-read; clipboard-write"
       allowfullscreen
-      loading="eager"
-      referrerpolicy="strict-origin-when-cross-origin">
-    </iframe>
-
-
-    <!-- =======================================================
-         ERROR SCREEN
-         ======================================================= -->
-
-    <div id="errorScreen">
-
-      <div class="error-container">
-
-        <div class="error-icon">
-          !
-        </div>
-
-        <h2 class="error-title">
-          WMS Tidak Dapat Dimuat
-        </h2>
-
-        <p class="error-text">
-          Sistem WMS belum berhasil terhubung.
-          Periksa koneksi internet atau pastikan deployment
-          Google Apps Script masih aktif.
-        </p>
-
-        <div class="error-actions">
-
-          <button
-            type="button"
-            class="btn btn-primary"
-            id="retryButton">
-            Muat Ulang
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-secondary"
-            id="openButton">
-            Buka WMS
-          </button>
-
-        </div>
-
-        <div class="system-status">
-          WMS Pro • Connection Error
-        </div>
-
-      </div>
-
-    </div>
-
+    ></iframe>
   </div>
 
-
   <script>
-    "use strict";
+    // =========================================================================
+    // KONFIGURASI URL GOOGLE APPS SCRIPT ANDA DI SINI:
+    // Ganti teks di bawah dengan URL hasil Deploy -> Web App dari Code.gs Anda
+    // =========================================================================
+    const DEFAULT_GAS_WEB_APP_URL = "";
 
-    /* =========================================================
-       CONFIGURATION
-       ========================================================= */
+    const STORAGE_KEY = "absensipro_wrapper_gas_url_v1";
+    const frame = document.getElementById("hrisFrame");
+    const loadingScreen = document.getElementById("loading");
+    const loadingStatus = document.getElementById("loading-status");
+    const fallbackActions = document.getElementById("fallback-actions");
+    const setupBox = document.getElementById("setup-box");
+    const spinnerArea = document.getElementById("spinner-area");
 
-    const WMS_CONFIG = {
+    let fallbackTimer = null;
 
-      // URL Google Apps Script
-      WMS_URL:
-        "https://script.google.com/macros/s/AKfycbzH7lhXJu43jxbij5qLVAvHwkxWEDGVNE7g7ei71s01uxd9tFSp9nd8v36jJllIx3QSCQ/exec",
-
-      // Maksimal waktu menunggu sebelum dianggap bermasalah
-      LOAD_TIMEOUT: 30000,
-
-      // Delay sebelum loading screen ditutup
-      HIDE_DELAY: 300
-
-    };
-
-
-    /* =========================================================
-       DOM
-       ========================================================= */
-
-    const frame =
-      document.getElementById("wmsFrame");
-
-    const loading =
-      document.getElementById("loading");
-
-    const errorScreen =
-      document.getElementById("errorScreen");
-
-    const retryButton =
-      document.getElementById("retryButton");
-
-    const openButton =
-      document.getElementById("openButton");
-
-
-    /* =========================================================
-       STATE
-       ========================================================= */
-
-    let loaded = false;
-    let timeoutId = null;
-
-
-    /* =========================================================
-       INITIALIZE
-       ========================================================= */
-
-    function initializeWMS() {
-
-      loaded = false;
-
-      hideError();
-
-      showLoading();
-
-      clearTimeout(timeoutId);
-
-      timeoutId = setTimeout(function () {
-
-        if (!loaded) {
-
-          showError();
-
-        }
-
-      }, WMS_CONFIG.LOAD_TIMEOUT);
-
+    function getTargetUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const urlParam = params.get("url");
+      if (urlParam && urlParam.startsWith("https://")) {
+        localStorage.setItem(STORAGE_KEY, urlParam);
+        return urlParam;
+      }
+      if (DEFAULT_GAS_WEB_APP_URL && DEFAULT_GAS_WEB_APP_URL.startsWith("https://")) {
+        return DEFAULT_GAS_WEB_APP_URL;
+      }
+      return localStorage.getItem(STORAGE_KEY) || "";
     }
 
+    function showSetupBox() {
+      spinnerArea.style.display = "none";
+      fallbackActions.classList.remove("visible");
+      setupBox.classList.add("visible");
+      const current = getTargetUrl();
+      if (current) document.getElementById("gasUrlInput").value = current;
+    }
 
-    /* =========================================================
-       FRAME LOADED
-       ========================================================= */
+    function saveAndLoadUrl() {
+      const inputVal = document.getElementById("gasUrlInput").value.trim();
+      if (!inputVal || !inputVal.startsWith("https://script.google.com/")) {
+        alert("Harap masukkan URL Web App Google Apps Script yang valid (diawali https://script.google.com/...)");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, inputVal);
+      setupBox.classList.remove("visible");
+      spinnerArea.style.display = "block";
+      loadTargetFrame(inputVal);
+    }
 
-    frame.addEventListener("load", function () {
+    function loadTargetFrame(url) {
+      clearTimeout(fallbackTimer);
+      fallbackActions.classList.remove("visible");
+      loadingStatus.textContent = "Memuat antarmuka AbsensiPro HR...";
 
-      loaded = true;
+      frame.src = url;
 
-      clearTimeout(timeoutId);
+      // Tampilkan tombol muat ulang jika jaringan lambat (> 8 detik)
+      fallbackTimer = setTimeout(() => {
+        fallbackActions.classList.add("visible");
+      }, 8000);
+    }
 
+    function reloadApp() {
+      const url = getTargetUrl();
+      if (url) {
+        loadTargetFrame(url);
+      } else {
+        window.location.reload();
+      }
+    }
+
+    frame.addEventListener("load", () => {
+      if (!frame.src || frame.src === "about:blank") return;
+      clearTimeout(fallbackTimer);
       frame.classList.add("loaded");
-
-      setTimeout(function () {
-
-        loading.classList.add("hidden");
-
-      }, WMS_CONFIG.HIDE_DELAY);
-
+      setTimeout(() => {
+        loadingScreen.classList.add("hidden");
+      }, 200);
     });
 
-
-    /* =========================================================
-       FRAME ERROR
-       ========================================================= */
-
-    frame.addEventListener("error", function () {
-
-      loaded = false;
-
-      clearTimeout(timeoutId);
-
-      showError();
-
+    window.addEventListener("DOMContentLoaded", () => {
+      const targetUrl = getTargetUrl();
+      if (targetUrl) {
+        loadTargetFrame(targetUrl);
+      } else {
+        showSetupBox();
+      }
     });
-
-
-    /* =========================================================
-       SHOW LOADING
-       ========================================================= */
-
-    function showLoading() {
-
-      loading.classList.remove("hidden");
-
-      frame.classList.remove("loaded");
-
-    }
-
-
-    /* =========================================================
-       SHOW ERROR
-       ========================================================= */
-
-    function showError() {
-
-      loading.classList.add("hidden");
-
-      errorScreen.classList.add("show");
-
-    }
-
-
-    /* =========================================================
-       HIDE ERROR
-       ========================================================= */
-
-    function hideError() {
-
-      errorScreen.classList.remove("show");
-
-    }
-
-
-    /* =========================================================
-       RELOAD WMS
-       ========================================================= */
-
-    function reloadWMS() {
-
-      hideError();
-
-      showLoading();
-
-      loaded = false;
-
-      clearTimeout(timeoutId);
-
-      /*
-       * Menambahkan timestamp agar browser tidak memakai
-       * cache iframe lama.
-       */
-
-      const separator =
-        WMS_CONFIG.WMS_URL.includes("?")
-          ? "&"
-          : "?";
-
-      frame.src =
-        WMS_CONFIG.WMS_URL +
-        separator +
-        "_wms_reload=" +
-        Date.now();
-
-      timeoutId = setTimeout(function () {
-
-        if (!loaded) {
-
-          showError();
-
-        }
-
-      }, WMS_CONFIG.LOAD_TIMEOUT);
-
-    }
-
-
-    /* =========================================================
-       OPEN WMS DIRECTLY
-       ========================================================= */
-
-    function openWMS() {
-
-      window.open(
-        WMS_CONFIG.WMS_URL,
-        "_blank",
-        "noopener,noreferrer"
-      );
-
-    }
-
-
-    /* =========================================================
-       BUTTON EVENTS
-       ========================================================= */
-
-    retryButton.addEventListener(
-      "click",
-      reloadWMS
-    );
-
-    openButton.addEventListener(
-      "click",
-      openWMS
-    );
-
-
-    /* =========================================================
-       ONLINE / OFFLINE DETECTION
-       ========================================================= */
-
-    window.addEventListener(
-      "offline",
-      function () {
-
-        if (!loaded) {
-          showError();
-        }
-
-      }
-    );
-
-
-    window.addEventListener(
-      "online",
-      function () {
-
-        if (!loaded) {
-          reloadWMS();
-        }
-
-      }
-    );
-
-
-    /* =========================================================
-       KEYBOARD
-       ========================================================= */
-
-    document.addEventListener(
-      "keydown",
-      function (event) {
-
-        /*
-         * Jangan memblokir F11.
-         * Browser tetap mengatur fullscreen.
-         */
-
-        if (
-          event.key === "F5" &&
-          event.ctrlKey === false
-        ) {
-
-          /*
-           * F5 tetap boleh dipakai untuk refresh.
-           * Tidak dicegat.
-           */
-
-        }
-
-      }
-    );
-
-
-    /* =========================================================
-       START
-       ========================================================= */
-
-    initializeWMS();
-
   </script>
-
 </body>
 </html>
-```
