@@ -297,6 +297,7 @@
             class="input-url"
             placeholder="https://script.google.com/macros/s/AKfycb.../exec"
           >
+          <p id="setup-error-msg" style="display: none; font-size: 11px; color: #dc2626; margin: -6px 0 10px; font-weight: 600;"></p>
           <button type="button" class="btn-action btn-primary" onclick="saveAndLoadUrl()">
             Simpan &amp; Buka Aplikasi
           </button>
@@ -329,9 +330,8 @@
   <script>
     // =========================================================================
     // KONFIGURASI URL GOOGLE APPS SCRIPT ANDA DI SINI:
-    // Ganti teks di bawah dengan URL hasil Deploy -> Web App dari Code.gs Anda
     // =========================================================================
-    const DEFAULT_GAS_WEB_APP_URL = "";
+    const DEFAULT_GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzH7lhXJu43jxbij5qLVAvHwkxWEDGVNE7g7ei71s01uxd9tFSp9nd8v36jJllIx3QSCQ/exec";
 
     const STORAGE_KEY = "absensipro_wrapper_gas_url_v1";
     const frame = document.getElementById("hrisFrame");
@@ -366,10 +366,13 @@
 
     function saveAndLoadUrl() {
       const inputVal = document.getElementById("gasUrlInput").value.trim();
+      const errMsg = document.getElementById("setup-error-msg");
       if (!inputVal || !inputVal.startsWith("https://script.google.com/")) {
-        alert("Harap masukkan URL Web App Google Apps Script yang valid (diawali https://script.google.com/...)");
+        errMsg.textContent = "Harap masukkan URL Web App yang valid (diawali https://script.google.com/...)";
+        errMsg.style.display = "block";
         return;
       }
+      errMsg.style.display = "none";
       localStorage.setItem(STORAGE_KEY, inputVal);
       setupBox.classList.remove("visible");
       spinnerArea.style.display = "block";
